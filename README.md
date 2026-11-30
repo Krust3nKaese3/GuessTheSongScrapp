@@ -157,6 +157,12 @@ Zuerst eine Keep-Awake-Funktion der Bridge, falls sie als Methode da ist. `docs/
 
 Auf dem Endstand und nach Home werden Lock und Video losgelassen. Ein Tipp in der Lobby holt beides wieder. Unten steht klein, welcher Weg hält: `Wach: Wake Lock`, `Wach: Video` oder `Wach: wartet`. Das steht nicht in `songraten.game.v1`.
 
+## Sperrbildschirm
+
+Liegt `lockscreen` auf der Bridge (`window.OpenScrBridge.lockscreen`, ersatzweise `window.EveryAppBridge`) und `isSupported()` ist wahr, zeigt Song raten ab **Spiel starten** eine Benachrichtigung. Titel ist immer „Song raten“. Text und Tasten nennen keinen Songtitel und keinen Interpreten. Fehlt die Funktion, ist das Gerät kein Android mit dem neuen Build, lehnt Android die Benachrichtigung ab oder ist `OpenScrBridge.guest === true`, passiert nichts und die Runde läuft weiter. Abgelehnte Berechtigung und eine Anzeige, die einer anderen OpenScrapp gehört, werden abgefangen und nicht erneut angefragt.
+
+Die Tasten rufen dieselben Funktionen auf wie die Knöpfe in der Runde. Solange der Song läuft, steht im Mehrspieler **Buzzer**. Auf dem einzelnen Handy steht **Wer?** mit den Anzeigenamen aus `displayNames` bzw. `Name#Tag`. Nach dem Buzzer hat der Host **Richtig** und **Falsch**, und **Wer?**, solange noch niemand gewählt ist. Gäste sehen nur den Buzzer. Zwischen den Runden steht beim Host **Nächster**. Ein Song lässt sich nur über die Suche wählen, deshalb öffnet **Nächster** denselben Weg wie **Nächsten DJ wählen**. Am Spielende und beim Verlassen der Runde verschwindet die Anzeige.
+
 OpenScr setzt das HTML ohne `baseUrl`, also ohne sichere Origin. Die Wake Lock API gibt es nur im Secure Context. Im OpenScr-WebView sollte deshalb das stumme Video greifen. Unter https oder localhost nimmt der Browser den Wake Lock.
 
 ## Im Browser
@@ -175,7 +181,7 @@ Buzz: lokaler Lock sofort, Zeitstempel plus laufende Nummer. Der Gast schätzt d
 
 Die Namensliste verweist auf die Spieler-Ids des Hosts. Jedes Gerät darf hinzufügen, umbenennen und entfernen. Ein normalisiert doppelter Name wird abgelehnt. DJ und gerade gewählte ratende Person bleiben. Die Anzeigereihenfolge ist lokal (`songraten.order.v1`): eine hier bestätigte ratende Person rückt unter die festgesetzten Plätze. Versehentlich gedrückt ändert die Reihenfolge nicht.
 
-`node test/logic.test.js` und `node test/multiplayer.test.js` prüfen Suche, Statistik, Buzz-Entscheidung, Reihenfolge und den öffentlichen Spielstand.
+`node test/logic.test.js`, `node test/multiplayer.test.js` und `node test/lockscreen.test.js` prüfen Suche, Statistik, Buzz-Entscheidung, Reihenfolge, den öffentlichen Spielstand und die Sperrbildschirm-Tasten.
 
 ## Aufbau
 
@@ -187,8 +193,10 @@ GuessTheSongScrapp/
 ├── players.js       # Spielerliste, gemeinsam mit Werwolf
 ├── stats.js         # Protokoll und Allzeit-Statistik
 ├── multiplayer.js   # Buzz, Uhr, Reihenfolge, öffentlicher Stand
+├── lockscreen.js    # Sperrbildschirm, nur Bedienung
 ├── test/logic.test.js
 ├── test/multiplayer.test.js
+├── test/lockscreen.test.js
 ├── index.html       # App und CSS, Spielablauf inline
 └── README.md
 ```

@@ -436,6 +436,7 @@
   <script src="stats.js"></script>
   <script src="multiplayer.js"></script>
   <script src="songhistory.js"></script>
+  <script src="lockscreen.js"></script>
   <script>
     const NO_CLIENT_ID = 'Keine Spotify Client ID hinterlegt. Bitte in den OpenScr-Einstellungen eintragen.';
     const NOT_INSTALLED = 'Spotify ist nicht installiert. Bitte die Spotify-App aus dem Play Store installieren und dich dort anmelden.';
@@ -3808,6 +3809,7 @@
         if (selected && !slot) selected.insertAdjacentHTML('afterend', marksInlineHtml());
         else if (selected && slot && slot.previousElementSibling !== selected) selected.insertAdjacentElement('afterend', slot);
       }
+      syncLockscreen();
     }
 
     function playingScoresHtml() {
@@ -4138,8 +4140,56 @@
       return el;
     }
 
+    function lockscreenSnapshot() {
+      const dj = currentDjId();
+      const guesser = playerById(state.guesserId);
+      const seats = listedPlayers().filter((player) => player.id !== dj);
+      return {
+        active: inGame(),
+        phase: state.phase,
+        role: net.role || '',
+        canBuzz: buzzClickable(),
+        songsStarted: state.songsStarted,
+        guesserId: state.guesserId || '',
+        guesserName: guesser ? labelOf(guesser) : '',
+        players: seats.map((player) => ({ id: player.id, name: labelOf(player) }))
+      };
+    }
+
+    const lockscreenCtl = (function () {
+      const api = globalThis.OpenScrLockscreen;
+      if (!api) return { sync: function () { return Promise.resolve(); } };
+      return api.create({
+        bridge: function () { return bridge(); },
+        view: lockscreenSnapshot,
+        act: function (id) {
+          const key = String(id == null ? '' : id);
+          if (key.indexOf('player:') === 0) {
+            api.applyPlayer(key.slice('player:'.length), {
+              role: function () { return net.role || ''; },
+              phase: function () { return state.phase; },
+              buzz: buzz,
+              pick: selectGuesser
+            });
+            return;
+          }
+          api.handleAction(key, {
+            buzz: buzz,
+            correct: function () { judge(true); },
+            wrong: function () { judge(false); },
+            next: nextDj
+          });
+        }
+      });
+    })();
+
+    function syncLockscreen() {
+      try { lockscreenCtl.sync(); } catch (error) {}
+    }
+
     function render(fromField) {
       if (booting) return;
+      syncLockscreen();
       if (appTextField()) {
         if (!fromField) {
           renderHold = true;
