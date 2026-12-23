@@ -438,6 +438,7 @@
   <script src="multiplayer.js"></script>
   <script src="songhistory.js"></script>
   <script src="lockscreen.js"></script>
+  <script src="assetfallback.js"></script>
   <script>
     const NO_CLIENT_ID = 'Keine Spotify Client ID hinterlegt. Bitte in den OpenScr-Einstellungen eintragen.';
     const NOT_INSTALLED = 'Spotify ist nicht installiert. Bitte die Spotify-App aus dem Play Store installieren und dich dort anmelden.';
@@ -3811,6 +3812,7 @@
         else if (selected && slot && slot.previousElementSibling !== selected) selected.insertAdjacentElement('afterend', slot);
       }
       syncLockscreen();
+      scheduleAssetFallbacks();
     }
 
     function playingScoresHtml() {
@@ -4188,6 +4190,11 @@
       try { lockscreenCtl.sync(); } catch (error) {}
     }
 
+    function scheduleAssetFallbacks() {
+      const api = window.OpenScrAssetFallback;
+      if (api && typeof api.schedule === 'function') api.schedule(document);
+    }
+
     function render(fromField) {
       if (booting) return;
       syncLockscreen();
@@ -4224,6 +4231,7 @@
         settleBuzzScreen();
         persistGame();
         syncScreenWake(false);
+        scheduleAssetFallbacks();
         return;
       }
       let view = overlayView() || views[state.phase] || renderSetup;
@@ -4240,6 +4248,7 @@
       persistGame();
       syncScreenWake(false);
       syncRoundClock();
+      scheduleAssetFallbacks();
     }
 
     let clockTimer = null;
