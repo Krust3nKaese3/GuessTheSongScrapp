@@ -181,7 +181,7 @@ Buzz: lokaler Lock sofort, Zeitstempel plus laufende Nummer. Der Gast schätzt d
 
 Die Namensliste verweist auf die Spieler-Ids des Hosts. Jedes Gerät darf hinzufügen, umbenennen und entfernen. Ein normalisiert doppelter Name wird abgelehnt. DJ und gerade gewählte ratende Person bleiben. Die Anzeigereihenfolge ist lokal (`songraten.order.v1`): eine hier bestätigte ratende Person rückt unter die festgesetzten Plätze. Versehentlich gedrückt ändert die Reihenfolge nicht.
 
-`node test/logic.test.js`, `node test/multiplayer.test.js` und `node test/lockscreen.test.js` prüfen Suche, Statistik, Buzz-Entscheidung, Reihenfolge, den öffentlichen Spielstand und die Sperrbildschirm-Tasten.
+`node test/logic.test.js`, `node test/multiplayer.test.js`, `node test/lockscreen.test.js` und `node test/assets.test.js` prüfen Suche, Statistik, Buzz-Entscheidung, Reihenfolge, den öffentlichen Spielstand, die Sperrbildschirm-Tasten und die Bildpfade.
 
 ## Aufbau
 
@@ -197,6 +197,7 @@ GuessTheSongScrapp/
 ├── test/logic.test.js
 ├── test/multiplayer.test.js
 ├── test/lockscreen.test.js
+├── test/assets.test.js
 ├── index.html       # App und CSS, Spielablauf inline
 └── README.md
 ```
